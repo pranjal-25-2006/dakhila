@@ -2,6 +2,8 @@
 
 Finds out why students who study free do not join a course, answers that reason honestly, and turns the most common reasons into ads.
 
+Try it: https://dakhila-demo.vercel.app
+
 An unofficial concept by Pranjal, built with Claude, with a company like PW (Physics Wallah) in mind. It is not made for, linked to or approved by PW. All students, courses, fees and results are made up. No message, call or ad leaves the system.
 
 ## What it does
