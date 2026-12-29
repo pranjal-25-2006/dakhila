@@ -1,0 +1,43 @@
+{
+  "name": "dakhila",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Turns students who study free into students who join. An unofficial concept with made-up data.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"tsx watch --env-file-if-exists=.env server/index.ts\" \"vite web\"",
+    "build": "vite build web",
+    "build:vercel": "vite build web && node scripts/build-vercel.mjs",
+    "start": "tsx --env-file-if-exists=.env server/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@fontsource/baloo-2": "^6.0.1",
+    "@fontsource/hind": "^6.0.0",
+    "@hono/node-server": "^2.2.0",
+    "hono": "^5.0.6",
+    "lucide-react": "^1.96.0",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsx": "^4.23.18"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "concurrently": "^10.1.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
