@@ -4,7 +4,7 @@ Finds out why students who study free do not join a course, answers that reason 
 
 Try it: https://dakhila-demo.vercel.app
 
-An unofficial concept by Pranjal, built with Claude, with a company like PW (Physics Wallah) in mind. It is not made for, linked to or approved by PW. All students, courses, fees and results are made up. No message, call or ad leaves the system.
+An unofficial concept by Pranjal, with a company like PW (Physics Wallah) in mind. It is not made for, linked to or approved by PW. All students, courses, fees and results are made up. No message, call or ad leaves the system.
 
 ## What it does
 
@@ -15,7 +15,7 @@ An unofficial concept by Pranjal, built with Claude, with a company like PW (Phy
 - Writes posters, 15-second films and captions for the most common reasons (`core/ads.ts`, `web/src/poster.ts`).
 - Leaves one student in four without follow-ups and compares the two groups with a 95% interval (`core/results.ts`).
 
-The public demo understands and writes with rules, not an AI model. Set `ANTHROPIC_API_KEY` to have Claude write the chat replies; the same rules check them. That path is tested with a stand-in, not with a live key.
+The public demo understands and writes with rules. Set `ANTHROPIC_API_KEY` to have a language model write the chat replies; the same rules check them. That path is tested with a stand-in, not with a live key.
 
 ## Run it
 
