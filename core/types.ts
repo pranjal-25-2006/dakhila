@@ -13,6 +13,8 @@ export const REASON_LABEL: Record<Reason, string> = {
 export interface Batch {
   id: string; name: string; exam: Exam; year: number; lang: 'hinglish' | 'en'; price: number; starts: string;
   hours: string; mode: 'online' | 'centre'; catchUp: string; doubts: string; demo: string; instalments: number;
+  /** Set when the course only suits students repeating a year. */
+  droppers?: true;
 }
 /** What the student did while studying free. */
 export interface Signals { hours: number; lastSeenDays: number; tests: number; openedFeePage: boolean }

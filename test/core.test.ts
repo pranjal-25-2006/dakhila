@@ -6,7 +6,7 @@ import { lift } from '../core/results.ts';
 import { SAYS, seed } from '../core/seed.ts';
 import { REASONS, type Lang, type Reason } from '../core/types.ts';
 import { understand } from '../core/understand.ts';
-import { ANSWER, CARE, followUp } from '../core/write.ts';
+import { ANSWER, CARE, followUp, replyTo } from '../core/write.ts';
 
 const all = batches();
 const failed = (t: string) => checkText(t, all).filter((c) => !c.ok).map((c) => c.rule);
@@ -47,6 +47,13 @@ describe('matching and measuring', () => {
     expect(bestBatch({ exam: 'NEET', classLevel: 'Class 11', lang: 'en', reason: 'fees' }, all).batch.id).toBe('pulse');
     expect(bestBatch({ exam: 'JEE', classLevel: 'Dropper', lang: 'hinglish', reason: 'backlog' }, all).batch.id).toBe('raftaar');
     expect(bestBatch({ exam: 'Boards', classLevel: 'Class 10', lang: 'hi', reason: 'unsure' }, all).batch.id).toBe('buniyaad');
+  });
+  it('keeps the dropper course for droppers, and answers a parent\'s doubt too', () => {
+    const s = { exam: 'NEET', classLevel: 'Class 12', lang: 'hinglish', reason: 'online' } as const;
+    expect(bestBatch(s, all).batch.id).toBe('tez');
+    expect(bestBatch({ ...s, classLevel: 'Class 11' }, all).batch.id).toBe('dhadkan');
+    expect(bestBatch({ ...s, classLevel: 'Dropper' }, all).batch.id).toBe('sankalp');
+    expect(replyTo(understand('papa bol rahe hai online se kuch nahi hota'), { ...seed().students[0], lang: 'hinglish' }, all[0], true)).toContain('ghar walon ke saath');
   });
   it('gives a known interval for a known case', () => {
     // Newcombe (1998), example (a): 56/70 against 48/80 gives 0.0524 to 0.3339.

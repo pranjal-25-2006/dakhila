@@ -72,6 +72,7 @@ export const CARE: Record<Lang, string> = {
   en: 'I’m glad you told me. Let’s leave courses aside for now. Please talk to someone close to you today, at home or a friend. You can also call Tele-MANAS on 14416, free and open 24 hours. If you feel in danger right now, call 112. I have also told a person on our team.',
 };
 
+const HOME: Record<Lang, string> = { hinglish: 'Demo class ghar walon ke saath dekho, taaki woh bhi khud dekh sakein.', hi: 'डेमो क्लास घर वालों के साथ देखिए, ताकि वे भी खुद देख सकें।', en: 'Watch the demo class with your parents, so they can judge it themselves.' };
 export function replyTo(u: Understood, s: Student, b: Batch, knowsStudent: boolean): string {
   const ask = ASK[s.lang];
   if (u.distress) return CARE[s.lang];
@@ -82,7 +83,8 @@ export function replyTo(u: Understood, s: Student, b: Batch, knowsStudent: boole
   if (u.reason === 'unsure') return `${ANSWER.unsure[s.lang](b)} ${ask.open}`;
   const second = u.others.find((r) => r !== 'parents');
   const extra = second ? `\n\n${ANSWER[second][s.lang](b)}` : '';
-  return `${ANSWER[u.reason][s.lang](b)}${extra}\n\n${u.wantsHuman ? ask.human : knowsStudent ? ask.demo : ask.exam}`;
+  const home = u.reason !== 'parents' && u.others.includes('parents') ? `\n\n${HOME[s.lang]}` : '';
+  return `${ANSWER[u.reason][s.lang](b)}${extra}${home}\n\n${u.wantsHuman ? ask.human : knowsStudent ? ask.demo : ask.exam}`;
 }
 
 /** Parents are spoken to more formally than students. */
