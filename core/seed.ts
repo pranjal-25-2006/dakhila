@@ -57,7 +57,7 @@ export function seed(now = new Date(), seedNumber = 27): World {
     const say = (from: Message['from'], body: string, at: number, extra: Partial<Message> = {}) => messages.push({ id: `m${++m}`, studentId: s.id, from, to: from === 'student' ? 'team' : 'student', body, status: from === 'student' ? 'received' : 'sent', checks: from === 'dakhila' ? checkText(body, all) : [], at: ago(Math.max(0.02, at)), ...extra });
     if (spoke) {
       say('student', said, age - 0.2);
-      say('dakhila', replyTo(read, s, match, true), age - 0.199);
+      say('dakhila', replyTo(read, s, match, true), age - 0.201);
       s.stage = 'enquired';
       if (r() < 0.5 || joined) { s.stage = 'talking'; say('student', { hinglish: 'ok, demo ka link bhej do', hi: 'ठीक है, डेमो का लिंक भेज दीजिए', en: 'Okay, please send the demo link' }[lang], age - 0.9); say('counsellor', { hinglish: `Bhej diya. ${match.demo} khul jayenge, dekh kar batana.`, hi: 'भेज दिया है। देखकर बताइए।', en: `Sent. You can open the ${match.demo} now. Tell me how it goes.` }[lang], age - 1); }
     }

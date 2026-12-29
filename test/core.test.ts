@@ -39,6 +39,10 @@ describe('the rules', () => {
   });
 });
 describe('matching and measuring', () => {
+  it('puts every seeded answer after its question', () => {
+    const w = seed(), by = Map.groupBy([...w.messages].sort((a, b) => a.at.localeCompare(b.at)), (m) => m.studentId);
+    for (const list of by.values()) if (list.some((m) => m.from === 'student')) expect(list[0].from).toBe('student');
+  });
   it('fits exam, language and year', () => {
     expect(bestBatch({ exam: 'NEET', classLevel: 'Class 11', lang: 'en', reason: 'fees' }, all).batch.id).toBe('pulse');
     expect(bestBatch({ exam: 'JEE', classLevel: 'Dropper', lang: 'hinglish', reason: 'backlog' }, all).batch.id).toBe('raftaar');

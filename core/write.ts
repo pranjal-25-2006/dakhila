@@ -54,6 +54,12 @@ export const ANSWER: Record<Reason, Lines> = {
     en: (b) => `${b.name} looks like a good fit: ${b.hours}, starting ${day(b, 'en')}. You get ${b.demo}, with no fee.`,
   },
 };
+/** For a parent who is the one still deciding. */
+const NOTE: Lines = {
+  hinglish: (b) => `Decision se pehle poori jaankari: ${b.name} ki fee ${rupees(b.price)} hai (${b.instalments} parts mein bhi), class ${b.hours} hoti hai. Aap ${b.demo} bachche ke saath dekh sakte hain, bina fee ke.`,
+  hi: (b) => `फैसले से पहले पूरी जानकारी: ${b.name} की फीस ${rupees(b.price)} है (${b.instalments} किस्तों में भी), क्लास ${b.hours} होती है। आप डेमो क्लास बच्चे के साथ मुफ्त में देख सकते हैं।`,
+  en: (b) => `Here are the facts before you decide: ${b.name} costs ${rupees(b.price)} (or ${b.instalments} parts), with classes from ${b.hours}. You can watch the ${b.demo} together, with no fee.`,
+};
 const ASK: Record<Lang, { open: string; demo: string; join: (b: Batch) => string; human: string; stop: string; exam: string }> = {
   hinglish: { open: 'Sabse badi tension kya hai abhi: fees, syllabus, timing ya kuch aur?', demo: 'Demo class ka link bhej doon?', join: (b) => `Badhiya! ${b.name} ke liye counsellor aapko aage ke steps batayega. Fee ${rupees(b.price)} hai, aur payment sirf official page par hi karna, kisi ke personal number par nahi.`, human: 'Theek hai, ek counsellor ko bata diya hai. Woh aapki poori baat padh kar call karega, dobara samjhana nahi padega.', stop: 'Theek hai, ab koi message nahi aayega. Padhai ke liye all the best.', exam: 'Aap kis exam ki taiyari kar rahe ho, aur kaunsi class mein ho?' },
   hi: { open: 'अभी सबसे बड़ी चिंता क्या है: फीस, सिलेबस, समय या कुछ और?', demo: 'डेमो क्लास का लिंक भेज दें?', join: (b) => `बहुत बढ़िया! ${b.name} के लिए काउंसलर आगे के स्टेप बताएंगे। फीस ${rupees(b.price)} है, और भुगतान सिर्फ ऑफिशियल पेज पर ही कीजिए।`, human: 'ठीक है, एक काउंसलर को बता दिया है। वे आपकी पूरी बात पढ़कर कॉल करेंगे।', stop: 'ठीक है, अब कोई मैसेज नहीं आएगा। पढ़ाई के लिए शुभकामनाएं।', exam: 'आप किस परीक्षा की तैयारी कर रहे हैं, और कौन सी क्लास में हैं?' },
@@ -79,14 +85,16 @@ export function replyTo(u: Understood, s: Student, b: Batch, knowsStudent: boole
   return `${ANSWER[u.reason][s.lang](b)}${extra}\n\n${u.wantsHuman ? ask.human : knowsStudent ? ask.demo : ask.exam}`;
 }
 
+/** Parents are spoken to more formally than students. */
+const formal = (t: string) => ([[/\b(dekh|kar) lo\b/g, '$1 lijiye'], [/sakte ho\b/g, 'sakte hain'], [/decide karo\b/g, 'decide kijiye'], [/\bdekho\b/g, 'dekhiye'], [/\bparkho\b/g, 'parakhiye'], [/pooch kar dekh lijiye, pata/g, 'poochkar dekh lijiye, pata'], [/\bAapke liye\b/g, 'Unke liye'], [/आपके लिए/g, 'उनके लिए']] as const).reduce((s, [re, to]) => s.replace(re, to), t);
 const first = (name: string) => name.split(' ')[0];
 /** The follow-up nobody had time to write. Students under 18 are not messaged first: it goes to a parent. */
 export function followUp(s: Student, b: Batch): { to: 'student' | 'parent'; body: string } {
   const g = s.signals, n = first(s.name);
   const studied = { hinglish: `ne ab tak ${g.hours} ghante free classes dekhi hain${g.tests ? ` aur ${g.tests} test diye hain` : ''}`, hi: `ने अब तक ${g.hours} घंटे मुफ्त क्लास देखी हैं${g.tests ? ` और ${g.tests} टेस्ट दिए हैं` : ''}`, en: `has watched ${g.hours} hours of free classes${g.tests ? ` and taken ${g.tests} test${g.tests > 1 ? 's' : ''}` : ''}` }[s.lang];
-  const answer = ANSWER[s.reason][s.lang](b);
+  const plain = ANSWER[s.reason][s.lang](b), answer = plain;
   if (s.minor) {
-    const p = s.parent ?? 'ji';
+    const p = s.parent ?? 'ji', answer = s.reason === 'parents' ? NOTE[s.lang](b) : formal(plain);
     return { to: 'parent', body: { hinglish: `Namaste ${p}. ${n} ${studied}. ${answer}\n\nKoi sawaal ho to isi par reply kar dijiye. Message band karne ke liye STOP likhein.`, hi: `नमस्ते ${p}। ${n} ${studied}। ${answer}\n\nकोई सवाल हो तो इसी पर जवाब दीजिए। मैसेज बंद करने के लिए STOP लिखें।`, en: `Hello ${p}. ${n} ${studied}. ${answer}\n\nReply here with any question, or STOP to end these messages.` }[s.lang] };
   }
   return { to: 'student', body: { hinglish: `Hi ${n}! Aap${studied.replace(" ne", "ne")}, achhi shuruaat hai. ${answer}\n\nKoi sawaal ho to yahin pooch lo. Message band karne ke liye STOP likho.`, hi: `नमस्ते ${n}! आप${studied.replace(" ने", "ने")}, अच्छी शुरुआत है। ${answer}\n\nकोई सवाल हो तो यहीं पूछिए। मैसेज बंद करने के लिए STOP लिखें।`, en: `Hi ${n}! You ${studied.replace(/^has/, 'have')}, which is a good start. ${answer}\n\nAsk me anything here, or reply STOP to end these messages.` }[s.lang] };

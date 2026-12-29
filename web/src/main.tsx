@@ -28,7 +28,7 @@ function App() {
   }, [reload, enter]);
   const inside = NAV.some(([p]) => path === p || path.startsWith(p + '/'));
   useEffect(() => { if (inside && path !== '/how' && !data && !opening && !error) void enter(); }, [inside, path, data, opening, error, enter]);
-  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 5000); return () => clearTimeout(t); }, [toast]);
+  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 3800); return () => clearTimeout(t); }, [toast]);
   const desk = useMemo(() => data && { data, reload, act, busy }, [data, reload, act, busy]);
   const waiting = data?.messages.filter((m) => m.status === 'draft').length ?? 0, people = data?.students.filter((s) => s.needsHuman).length ?? 0;
   if (!inside) return <Welcome open={async (to) => { if (await enter()) go(to); }} opening={opening} error={error} />;
